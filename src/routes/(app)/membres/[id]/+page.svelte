@@ -44,7 +44,7 @@
   </section>
 
   {#if data.isMe}
-    <p class="note">C'est ainsi que les autres membres voient ton profil. <a href="/moi/parametres">Modifier</a></p>
+    <p class="note">C'est ainsi que les autres membres voient ton profil. <a href="/moi">Modifier</a></p>
   {/if}
 </div>
 

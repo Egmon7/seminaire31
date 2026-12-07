@@ -60,7 +60,7 @@
   <section class="panel">
     <h2>Actions</h2>
     {#if data.isSelf}
-      <p class="muted">C’est ton propre compte : gère-le depuis <a href="/moi/parametres">tes paramètres</a>.</p>
+      <p class="muted">C’est ton propre compte : gère-le depuis <a href="/moi">ton profil</a>.</p>
     {:else if !data.canManage}
       <p class="muted">{m.role === 'super_admin' ? 'Le super administrateur ne se gère pas depuis le site.' : 'Seul le super administrateur peut agir sur un administrateur.'}</p>
     {:else}

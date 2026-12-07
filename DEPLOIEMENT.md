@@ -16,6 +16,66 @@ Internet ──443──▶ Caddy (serveur) ──▶ 127.0.0.1:3031 ──▶ c
 
 ---
 
+## Où on en est
+
+**0. Préparer (en parallèle, à faire en premier)**
+- [x] Brevo : adresse d'expédition validée
+- [ ] Brevo : DNS du domaine (DKIM / DMARC) ajoutés si adresse `@prosperegmon.pro`
+- [x] Clé API Brevo prête
+- [x] Cloudinary : cloud name, API key, API secret prêts
+
+**1. Récupérer le code**
+- [x] Clé de déploiement créée sur le serveur
+- [x] Clé ajoutée dans GitHub (lecture seule)
+- [x] `ssh -T github-mela31` répond « successfully authenticated »
+- [x] `git clone` fait — `Dockerfile`, `docker-compose.yml`, `deploy/` présents
+
+**2. Secrets**
+- [x] `.env.db`, `.env.migrate`, `.env` créés
+- [x] Brevo et Cloudinary remplis dans `.env`
+- [x] `ls -l .env*` → trois fichiers en `-rw-------`
+
+**3. Base + site**
+- [x] `docker compose up -d db` — aucune erreur dans les logs
+- [x] Migrations passées (`docker compose run --rm --build migrate`)
+- [x] App lancée — `docker compose ps` : db « healthy », app « Up »
+- [x] `curl` sur `127.0.0.1:3031` → 200 OK
+
+**4. HTTPS (Caddy)**
+- [x] Bloc ajouté dans `/etc/caddy/Caddyfile`
+- [x] `caddy validate` OK + `reload`
+- [x] https://mela-31.prosperegmon.pro s'ouvre sur le téléphone
+
+**5. Super admin**
+- [x] Compte créé sur le site
+- [x] E-mail de confirmation reçu et cliqué
+- [x] Commande `superadmin` lancée — accès à `/admin`
+
+**6. Sauvegardes**
+- [ ] Dossier `/opt/backups/mela-31` créé
+- [ ] `backup.sh` testé à la main (fichier `.dump` créé)
+- [ ] Ligne ajoutée dans `crontab -e`
+
+**7. Sécurité**
+- [x] En-têtes HTTPS vérifiés (HSTS, pas de « Server »)
+- [x] http → redirection vers https
+- [x] Port 5432 fermé depuis l'extérieur
+- [x] Port 3031 fermé depuis l'extérieur
+- [x] `drop table` refusé pour `mela31_app`
+
+**8. Test final sur téléphone**
+- [ ] Inscription + confirmation e-mail
+- [ ] Publication d'une photo
+- [ ] Fil : 2 publications puis défilement
+- [ ] Signalement
+- [ ] Déconnexion / reconnexion
+- [ ] Test avec un deuxième compte
+
+**Plus tard**
+- [ ] Copie des sauvegardes hors du VPS
+
+---
+
 ## 1. Récupérer le code depuis GitHub (une seule fois)
 
 Le serveur reçoit une **clé de déploiement** : elle ne peut que lire ce dépôt, rien d'autre sur ton compte GitHub.

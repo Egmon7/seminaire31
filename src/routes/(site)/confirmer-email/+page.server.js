@@ -11,7 +11,7 @@ export async function load({ url, locals }) {
   if (result.kind === 'email') {
     const u = result.user;
     void sendMail({ to: result.oldEmail, name: `${u.prenom} ${u.nom}`, ...emailChangedNotice({ prenom: u.prenom, newEmail: u.email }) });
-    redirect(303, locals.user ? '/moi/parametres?email-modifie' : '/connexion?email-modifie');
+    redirect(303, locals.user ? '/moi?email-modifie' : '/connexion?email-modifie');
   }
   redirect(303, '/connexion?confirme');
 }
