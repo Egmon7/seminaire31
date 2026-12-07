@@ -138,3 +138,18 @@ export async function daysOf(userId, year) {
     .where(and(eq(posts.userId, userId), eq(posts.kind, 'jour'), gte(posts.day, `${year}-12-01`), lte(posts.day, `${year}-12-31`)));
   return rows.map((r) => Number(r.day.slice(8, 10))).sort((a, b) => a - b);
 }
+
+// Classement de décembre : chaque membre avec les jours où il a envoyé sa photo du jour.
+// Seulement les comptes confirmés et non suspendus qui ont au moins une case.
+export async function ranking(year) {
+  const rows = await db.select({
+    id: users.id, prenom: users.prenom, nom: users.nom, pseudo: users.pseudo, avatarUrl: users.avatarUrl,
+    days: sql`array_agg(distinct extract(day from ${posts.day}::date)::int order by extract(day from ${posts.day}::date)::int)`,
+  }).from(posts).innerJoin(users, eq(users.id, posts.userId))
+    .where(and(
+      eq(posts.kind, 'jour'), gte(posts.day, `${year}-12-01`), lte(posts.day, `${year}-12-31`),
+      eq(users.emailVerified, true), isNull(users.suspendedAt),
+    ))
+    .groupBy(users.id);
+  return rows.map((r) => ({ ...r, days: (r.days ?? []).map(Number) }));
+}

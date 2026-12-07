@@ -32,15 +32,7 @@ Application web (PWA installable), en **JavaScript**, hébergée sur un **VPS**.
 | Sauvegardes | `pg_dump` chaque nuit + copie du dossier des photos |
 | Taille conseillée | 2 vCPU, 4 Go de RAM, 40 Go de disque minimum |
 
-> Redémarrages : pour quelqu'un qui n'a jamais ouvert le site (donc sans service worker), Caddy doit servir la page d'attente quand l'app ne répond pas :
->
-> ```
-> handle_errors 502 503 504 {
->     rewrite * /hors-ligne.html
->     root * /chemin/vers/mela-31/build/client
->     file_server
-> }
-> ```
+> Redémarrages : pour quelqu'un qui n'a jamais ouvert le site (donc sans service worker), Caddy sert la page d'attente `static/hors-ligne.html` quand l'app ne répond pas — voir le bloc Caddy dans `DEPLOIEMENT.md` (étape 4).
 
 > Note : Socket.IO et SvelteKit tournent dans le **même processus Node** grâce à un petit fichier `server.js` qui branche le `handler` de SvelteKit et Socket.IO sur le même serveur HTTP.
 

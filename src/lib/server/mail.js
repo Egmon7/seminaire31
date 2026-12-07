@@ -32,7 +32,9 @@ export async function sendMail(mail) {
 async function deliver({ to, name, subject, html, text }) {
   if (!mailEnabled) {
     lastMailError = 'BREVO_API_KEY ou MAIL_FROM_EMAIL manquant dans .env.';
-    console.log(`\n[e-mail non envoyé : BREVO_API_KEY ou MAIL_FROM_EMAIL manquant]\nÀ : ${to}\nObjet : ${subject}\n${text}\n`);
+    // Le contenu (liens de connexion, de réinitialisation) ne s'affiche qu'en développement, jamais dans les logs du serveur.
+    if (dev) console.log(`\n[e-mail non envoyé : BREVO_API_KEY ou MAIL_FROM_EMAIL manquant]\nÀ : ${to}\nObjet : ${subject}\n${text}\n`);
+    else console.error(`[e-mail non envoyé] ${lastMailError}`);
     return false;
   }
   try {

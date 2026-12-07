@@ -42,7 +42,8 @@ export async function handle({ event, resolve }) {
     return new Response('Page introuvable', { status: 404 });
   }
 
-  if (!event.locals.user && MEMBER_AREA.test(event.url.pathname) && event.request.method !== 'GET') {
+  // Espace membre sans session : on renvoie à la connexion avant qu'aucune page ne charge quoi que ce soit.
+  if (!event.locals.user && MEMBER_AREA.test(event.url.pathname)) {
     redirect(303, `/connexion?suite=${encodeURIComponent(event.url.pathname)}`);
   }
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sauvegarde de la base MELA-31, garde les 14 dernières.
-# Cron (deploy) : 30 3 * * * /opt/apps/mela-31/deploy/backup.sh >> /opt/backups/mela-31/backup.log 2>&1
+# Cron (deploy) : 30 3 * * * sh /opt/apps/mela-31/deploy/backup.sh >> /opt/backups/mela-31/backup.log 2>&1
 set -eu
 DIR=/opt/backups/mela-31
 mkdir -p "$DIR"

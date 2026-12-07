@@ -73,9 +73,26 @@
     }
   }
 
+  // Le fil montre 2 publications ; les suivantes défilent dans le cadre (la page reste courte).
+  let scroller = $state();
+  let feedEl = $state();
+  $effect(() => {
+    if (!scroller || !feedEl) return;
+    const fitTwo = () => {
+      const second = feedEl.children[1];
+      const tall = second && (next || feedEl.children.length > 2);
+      scroller.style.maxHeight = tall ? `${second.offsetTop + second.offsetHeight + 48}px` : '';
+      scroller.classList.toggle('is-limited', !!tall);
+    };
+    const ro = new ResizeObserver(fitTwo);
+    ro.observe(feedEl);
+    fitTwo();
+    return () => ro.disconnect();
+  });
+
   $effect(() => {
     if (!sentinel) return;
-    const io = new IntersectionObserver((e) => e[0].isIntersecting && !loadError && more(), { rootMargin: '800px 0px' });
+    const io = new IntersectionObserver((e) => e[0].isIntersecting && !loadError && more(), { root: scroller, rootMargin: '0px 0px 600px 0px' });
     io.observe(sentinel);
     return () => io.disconnect();
   });
@@ -175,7 +192,8 @@
     {#if posts.length === 0}
       <p class="empty">Personne n'a encore posté aujourd'hui. <strong>La première photo du jour, c'est peut-être la tienne.</strong></p>
     {:else}
-      <div class="feed">
+      <div class="feed-scroll" bind:this={scroller}>
+      <div class="feed" bind:this={feedEl}>
         {#each posts as post, i (post.id)}
           <PostCard {post} mine={post.user.id === data.user.id} eager={i < 2} onopen={open} onreport={report} reported={reported.has(post.id)} />
         {/each}
@@ -191,6 +209,7 @@
       {:else if posts.length > 3}
         <p class="end">C'est tout pour aujourd'hui.</p>
       {/if}
+      </div>
     {/if}
   </section>
 </div>
@@ -268,7 +287,10 @@
   .today__msg{margin:1.1rem 0 1rem;color:var(--muted);line-height:1.6}
 
   .feed-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
-  .feed{display:grid;gap:.9rem;margin-top:1rem;max-width:520px}
+  .feed-scroll{position:relative;margin-top:1rem;max-width:520px;overflow-y:auto;scrollbar-width:thin}
+  .feed-scroll:global(.is-limited){border-bottom:1px solid var(--line)}
+  @media(min-width:900px){ .feed-scroll{max-width:820px} }
+  .feed{display:grid;gap:.9rem;max-width:520px}
   @media(min-width:900px){ .feed{grid-template-columns:1fr 1fr;max-width:820px;align-items:start} }
   .more{display:grid;place-items:center;padding:1rem 0 .5rem}
   .more__btn{color:var(--muted);font-size:.9rem;padding:.5rem 1rem;border-radius:.7rem}

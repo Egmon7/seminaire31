@@ -16,19 +16,34 @@ Internet ──443──▶ Caddy (serveur) ──▶ 127.0.0.1:3031 ──▶ c
 
 ---
 
-## 1. Envoyer le code (depuis le PC, PowerShell, dans le dossier du projet)
+## 1. Récupérer le code depuis GitHub (une seule fois)
 
-```powershell
-tar --exclude=node_modules --exclude=.svelte-kit --exclude=build --exclude=assets --exclude=".env*" -czf $env:TEMP\mela-31.tgz .
-scp $env:TEMP\mela-31.tgz deploy@194.146.12.230:/tmp/
-```
-
-Sur le serveur :
+Le serveur reçoit une **clé de déploiement** : elle ne peut que lire ce dépôt, rien d'autre sur ton compte GitHub.
 
 ```bash
-cd /opt/apps/mela-31 && tar -xzf /tmp/mela-31.tgz && rm /tmp/mela-31.tgz
-chmod +x deploy/*.sh
+ssh-keygen -t ed25519 -N "" -C "vps-mela-31" -f ~/.ssh/github_mela31
+cat ~/.ssh/github_mela31.pub
 ```
+
+Sur GitHub : dépôt **mela-31 › Settings › Deploy keys › Add deploy key**, coller la clé, **ne pas** cocher « Allow write access ».
+
+```bash
+cat >> ~/.ssh/config <<'EOF'
+
+Host github-mela31
+	HostName github.com
+	User git
+	IdentityFile ~/.ssh/github_mela31
+	IdentitiesOnly yes
+EOF
+chmod 600 ~/.ssh/config
+
+ssh -T github-mela31                     # « Hi …/mela-31! You've successfully authenticated »
+cd /opt/apps/mela-31
+git clone github-mela31:UTILISATEUR/mela-31.git .     # le point = dans ce dossier (qui doit être vide)
+```
+
+> Remplacer `UTILISATEUR/mela-31` par le vrai chemin du dépôt. Les fichiers `.env*` ne sont jamais sur GitHub (`.gitignore`) : ils sont créés à l'étape 2, directement sur le serveur.
 
 ## 2. Créer les secrets (sur le serveur, une seule fois)
 
@@ -87,14 +102,24 @@ curl -sI http://127.0.0.1:3031 | head -1      # HTTP/1.1 200 OK
 ```
 mela-31.prosperegmon.pro {
 	encode zstd gzip
+	# Le site envoie déjà nosniff, X-Frame-Options, Referrer-Policy et Permissions-Policy :
+	# ne pas les répéter ici (deux valeurs différentes pour le même en-tête = comportement imprévisible).
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=()"
 		-Server
 	}
 	reverse_proxy 127.0.0.1:3031
+
+	# Pendant un redémarrage ou une mise à jour de l'app : page d'attente qui se recharge toute seule
+	# (au lieu de l'erreur 502 de Caddy). Le fichier vient du dossier static/ récupéré avec git à l'étape 1.
+	handle_errors {
+		@down expression `{err.status_code} in [502, 503, 504]`
+		handle @down {
+			root * /opt/apps/mela-31/static
+			rewrite * /hors-ligne.html
+			file_server
+		}
+	}
 }
 ```
 
@@ -114,9 +139,9 @@ docker compose run --rm migrate node scripts/superadmin.js ton@email.com
 
 ```bash
 sudo mkdir -p /opt/backups/mela-31 && sudo chown deploy: /opt/backups/mela-31
-/opt/apps/mela-31/deploy/backup.sh            # test
+sh /opt/apps/mela-31/deploy/backup.sh         # test
 crontab -e                                    # ajouter la ligne :
-# 30 3 * * * /opt/apps/mela-31/deploy/backup.sh >> /opt/backups/mela-31/backup.log 2>&1
+# 30 3 * * * sh /opt/apps/mela-31/deploy/backup.sh >> /opt/backups/mela-31/backup.log 2>&1
 ```
 
 Restaurer : `docker exec -i mela-31-db pg_restore -U postgres -d mela31 --clean < fichier.dump`
@@ -126,7 +151,7 @@ Restaurer : `docker exec -i mela-31-db pg_restore -U postgres -d mela31 --clean 
 ## 7. Vérifier la sécurité (depuis le PC)
 
 ```powershell
-curl.exe -sI https://mela-31.prosperegmon.pro          # en-têtes HSTS, nosniff ; pas de « Server »
+curl.exe -sI https://mela-31.prosperegmon.pro          # HSTS et nosniff présents une seule fois chacun ; pas de « Server »
 curl.exe -sI http://mela-31.prosperegmon.pro           # redirection 308 vers https
 Test-NetConnection 194.146.12.230 -Port 5432           # doit échouer (TcpTestSucceeded : False)
 Test-NetConnection 194.146.12.230 -Port 3031           # doit échouer
@@ -140,8 +165,23 @@ docker exec -it mela-31-db psql -U mela31_app -d mela31 -c "drop table users;"  
 
 ## Mise à jour du site
 
-Refaire l'étape 1, puis :
+Après un `git push` depuis le PC :
 
 ```bash
+cd /opt/apps/mela-31
+git pull --ff-only
 docker compose run --rm --build migrate && docker compose up -d --build app
+docker image prune -f                          # supprime les anciennes images
 ```
+
+`--ff-only` refuse la mise à jour si quelqu'un a modifié des fichiers directement sur le serveur : on ne corrige jamais le code sur le VPS, toujours sur le PC puis `git push`.
+
+Revenir à la version précédente si la mise à jour casse le site :
+
+```bash
+git log --oneline -5                           # repérer le commit d'avant
+git checkout <commit> && docker compose up -d --build app
+git checkout main                              # une fois la correction poussée sur GitHub
+```
+
+> Attention : revenir en arrière ne défait pas une migration déjà appliquée à la base. En cas de doute, restaurer la sauvegarde de la nuit (étape 6).

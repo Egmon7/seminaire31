@@ -1,7 +1,6 @@
 <script>
   import DayStrip from '#lib/components/DayStrip.svelte';
-  import { rankingDemo } from '#lib/data/demo.js';
-  import { initials } from '#lib/day.js';
+  import Avatar from '#lib/components/Avatar.svelte';
 
   let { data } = $props();
   const today = $derived(data.today);
@@ -10,9 +9,11 @@
   let atEnd = $state(false);
 
   const weekStart = $derived(Math.max(1, upTo - 6));
-  const members = $derived(rankingDemo(upTo));
-  const score = (m) => (tab === 'mois' ? m.days.length : m.days.filter((d) => d >= weekStart).length);
-  const ranked = $derived([...members].sort((a, b) => score(b) - score(a)));
+  const members = $derived(data.members);
+  const score = (m) => (tab === 'mois' ? m.days.length : m.days.filter((d) => d >= weekStart && d <= upTo).length);
+  // À égalité, ordre alphabétique : le classement ne change pas d'une visite à l'autre.
+  const ranked = $derived([...members].filter((m) => tab === 'mois' || score(m) > 0)
+    .sort((a, b) => score(b) - score(a) || `${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`, 'fr')));
   const out = $derived(tab === 'mois' ? upTo : upTo - weekStart + 1);
 </script>
 
@@ -28,14 +29,17 @@
     <button role="tab" aria-selected={tab === 'semaine'} class:on={tab === 'semaine'} onclick={() => (tab = 'semaine')}>7 derniers jours</button>
   </div>
 
+  {#if ranked.length === 0}
+    <p class="empty">{tab === 'mois' ? 'Personne n’a encore envoyé de photo du jour ce mois-ci.' : 'Personne n’a envoyé de photo ces 7 derniers jours.'} <strong>La première case, c’est peut-être la tienne.</strong></p>
+  {/if}
   <ol class="rank" class:more={ranked.length > 5 && !atEnd} tabindex="0"
     onscroll={(e) => { const el = e.currentTarget; atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 4; }} aria-label="Classement, {ranked.length} membres">
-    {#each ranked as m, i (m.prenom)}
-      <li class="rank__row">
+    {#each ranked as m, i (m.id)}
+      <li class="rank__row" class:me={m.id === data.user.id}>
         <span class="rank__pos">{i + 1}</span>
-        <span class="avatar">{initials(m)}</span>
+        <a href="/membres/{m.id}" class="rank__who" aria-label="Profil de {m.prenom} {m.nom}"><Avatar user={m} px={36} /></a>
         <div class="rank__body">
-          <p class="rank__name"><strong>{m.prenom} {m.nom}</strong><span>{score(m)}/{out} j</span></p>
+          <p class="rank__name"><a href="/membres/{m.id}"><strong>{m.prenom} {m.nom}</strong></a><span>{score(m)}/{out} j</span></p>
           <DayStrip days={m.days} today={upTo} small />
         </div>
       </li>
@@ -60,5 +64,8 @@
   .rank__body{min-width:0;display:grid;gap:.5rem}
   .rank__name{display:flex;justify-content:space-between;gap:.75rem;font-size:.95rem}
   .rank__name strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank__name a{min-width:0;overflow:hidden}
+  .rank__name a:hover strong{text-decoration:underline;text-underline-offset:3px}
+  .rank__row.me .rank__name strong::after{content:" (toi)";font-weight:400;color:var(--muted)}
   .rank__name span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>

@@ -12,7 +12,7 @@ Légende : `[x]` fait · `[ ]` à faire · **V1** = à sortir en premier · **V2
 - [x] Titre « SEMINAIRE MELA 31 », accroche et repère « jour N sur 31 »
 - [x] Bouton « Se connecter » (ou « Envoyer la photo du jour » si connecté)
 - [x] Section « Comment ça marche ? » (4 étapes)
-- [x] Sections « Chiffres » et « Classement » — **masquées** jusqu'à la mise en ligne (`SHOW_STATS` dans `src/lib/config.js`)
+- [x] Sections « Chiffres » et « Classement » de l'accueil — **masquées** (`SHOW_STATS` dans `src/lib/config.js`) : elles utilisent des données inventées, ne pas les réafficher sans les brancher sur la base
 - [x] ~~Carte de Kinshasa sur l'accueil~~ — retirée (la carte est dans l'espace membre)
 - [x] Header + menu burger + bouton « Créer un compte » / « Mon espace »
 - [x] Footer (logo, présentation, liens)
@@ -120,7 +120,7 @@ Légende : `[x]` fait · `[ ]` à faire · **V1** = à sortir en premier · **V2
 
 ## 7. 📊 Classement, statistiques et bilans — V1
 
-- [ ] Classement — écran prêt (`/classement`, données d'exemple) : rangée de 31 cases par membre, onglets « Tout décembre » / « 7 derniers jours », 5 membres puis défilement
+- [x] Classement — `/classement`, **vraies données** : membres confirmés et non suspendus ayant au moins une photo du jour en décembre, rangée de 31 cases, onglets « Tout décembre » / « 7 derniers jours », égalités par ordre alphabétique, « (toi) » sur sa ligne, nom → profil
 - [ ] Sur `/moi` : jours, série en cours, nombre de photos — écran prêt
 - [ ] Nombre de membres
 - [ ] Nombre de participations
@@ -203,6 +203,8 @@ Légende : `[x]` fait · `[ ]` à faire · **V1** = à sortir en premier · **V2
 - [x] Déconnexion complète : cookie et session effacés, rechargement total ; le bouton retour du navigateur ne remontre pas l'espace membre ; l'accueil connecté affiche « Mon fil / Se déconnecter » au lieu de « Se connecter »
 - [x] Déconnexion automatique après **3 jours sans visite** (`SESSION_IDLE_DAYS` dans `src/lib/server/auth.js`) ; chaque visite prolonge la session. Session expirée, inconnue ou compte suspendu → cookie effacé, accueil normal avec « Se connecter »
 - [x] Déconnexion dans un onglet → les autres onglets ouverts du site se mettent à jour tout seuls
+- [x] Audit avant mise en ligne (build de production testé en local) : CSRF (formulaire venu d'un autre site → 403), aucune donnée pour un visiteur non connecté (pages et `__data.json`), même message pour compte inconnu / mauvais mot de passe, redirections piégées, suppression de la publication d'un autre, rôle injecté, actions admin par un membre, envoi > 42 Mo, cookie HttpOnly/SameSite, migrations rejouées sur une base vide = structure identique
+- [x] En production, le contenu des e-mails non envoyés (liens de réinitialisation) n'est jamais écrit dans les logs
 - [x] Erreurs jamais montrées brutes : le détail technique reste dans les logs du serveur (avec une référence courte), le visiteur voit un message simple
 
 ### Pages d'erreur et redémarrages
@@ -232,7 +234,7 @@ Légende : `[x]` fait · `[ ]` à faire · **V1** = à sortir en premier · **V2
 - [x] Téléphone : barre du bas à 5 onglets — Carte, Classement, **Aujourd'hui** (au centre), Événements, puis Profil (membre) ou **Admin** (admin et super admin)
 - [x] Téléphone, dans l'administration : tous les onglets visibles d'un coup (ils passent à la ligne)
 
-- [x] **Téléphone :** barre du bas — Carte · **Aujourd'hui** (rond blanc, au centre) · Classement. En haut à droite : initiales (→ profil) et déconnexion.
+- [x] **Téléphone :** en haut à droite : initiales (→ profil) et déconnexion (barre du bas : voir plus haut).
 - [x] **Ordinateur :** colonne à gauche — Carte, Aujourd'hui, Classement, Événements (+ Administration pour l'équipe) ; en bas : nom (→ profil) et « Se déconnecter ».
 - [x] **Téléphone :** Événements et Administration accessibles depuis `/moi` et la carte « Prochain événement » d'Aujourd'hui (la barre du bas reste à 3).
 - [x] Envoyer sa photo : uniquement depuis le bouton de la page Aujourd'hui (`/publier`).
