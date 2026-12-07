@@ -1,0 +1,36 @@
+MELA-31 — comptes de test (base principale)
+============================================
+
+Personnes fictives, pour essayer le site. Tous les comptes sont confirmés.
+On se connecte avec l'e-mail OU le numéro de téléphone.
+
+Mot de passe (le même pour tous) : motdepasse1
+
+
+1. Paul Mbala
+   E-mail     : db5877692@example.com
+   Téléphone  : +243895877692
+   Rôle       : membre
+
+2. Grâce Mukendi
+   E-mail     : test1@example.com
+   Téléphone  : +243810000001
+   Rôle       : membre
+
+3. Patrick Ilunga
+   E-mail     : test2@example.com
+   Téléphone  : +243810000002
+   Rôle       : membre
+
+4. Sarah Lusamba
+   E-mail     : test3@example.com
+   Téléphone  : +243810000003
+   Rôle       : membre
+
+
+Pour en faire un administrateur : Administration → Membres → ouvrir la fiche → « Nommer administrateur ».
+
+Les adresses @example.com ne reçoivent aucun e-mail. Ne les utilise pas pour tester
+« mot de passe oublié » : utilise ton propre compte pour ça.
+
+À supprimer avant la mise en ligne, avec ces comptes.

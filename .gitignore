@@ -1,0 +1,8 @@
+node_modules/
+.svelte-kit/
+build/
+uploads/
+.env
+.env.*
+!.env.example
+projet-users/

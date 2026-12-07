@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Un instant · MELA-31</title>
+    <style>
+      :root{--bg:#f5f6f8;--ink:#0b1120;--muted:#5a6476;--accent:#047857;--line:rgba(11,17,32,.18);--btn:#fff}
+      html.dark{--bg:#000510;--ink:#f4f5f7;--muted:#8b93a3;--accent:#34d399;--line:rgba(244,245,247,.16);--btn:#000510}
+      *{box-sizing:border-box}
+      body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+        font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+      header{padding:1.25rem;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:.5rem}
+      header img{width:28px;height:28px}
+      main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:30rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+      .eyebrow{margin:0 0 .5rem;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6b7385}
+      h1{font-size:clamp(1.6rem,5vw,2.1rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .6rem}
+      p{margin:0;color:var(--muted)}
+      .note{display:flex;align-items:center;gap:.5rem;margin-top:1.25rem;font-size:.9rem}
+      .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:blink 1.4s ease-in-out infinite}
+      button{margin-top:1.75rem;height:44px;padding:0 1.25rem;border:0;border-radius:12px;background:var(--ink);color:var(--btn);
+        font:inherit;font-weight:600;cursor:pointer;align-self:flex-start}
+      @keyframes blink{50%{opacity:.25}}
+      @media (prefers-reduced-motion:reduce){.dot{animation:none}}
+    </style>
+    <script>
+      if (/(^|; )mela_theme=dark/.test(document.cookie)) document.documentElement.className = 'dark';
+    </script>
+  </head>
+  <body>
+    <header><img src="/images/verre.webp" alt="" onerror="this.remove()" />MELA-31</header>
+    <main>
+      <p class="eyebrow">Connexion</p>
+      <h1 id="titre">Le site redémarre</h1>
+      <p id="texte">Ça prend en général quelques secondes. La page se recharge toute seule dès que c’est bon.</p>
+      <p class="note"><span class="dot"></span>Nouvel essai toutes les 3 secondes</p>
+      <button type="button" onclick="location.reload()">Réessayer</button>
+    </main>
+    <script>
+      (function () {
+        var titre = document.getElementById('titre'), texte = document.getElementById('texte');
+        function show() {
+          if (navigator.onLine) {
+            titre.textContent = 'Le site redémarre';
+            texte.textContent = 'Ça prend en général quelques secondes. La page se recharge toute seule dès que c’est bon.';
+          } else {
+            titre.textContent = 'Pas de connexion internet';
+            texte.textContent = 'Vérifie ton réseau. La page se recharge toute seule dès qu’il revient.';
+          }
+        }
+        // Un rechargement automatique toutes les 15 s au plus, pour ne jamais tourner en boucle.
+        function reload() {
+          var key = 'mela-reload:' + location.pathname, last = 0;
+          try { last = Number(sessionStorage.getItem(key) || 0); } catch (e) {}
+          if (Date.now() - last < 15000) return setTimeout(check, 15000 - (Date.now() - last));
+          try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
+          location.reload();
+        }
+        function check() {
+          show();
+          if (!navigator.onLine) return setTimeout(check, 3000);
+          fetch('/sante', { cache: 'no-store' })
+            .then(function (r) { if (r.ok) reload(); else setTimeout(check, 3000); })
+            .catch(function () { setTimeout(check, 3000); });
+        }
+        window.addEventListener('online', check);
+        show();
+        setTimeout(check, 3000);
+      })();
+    </script>
+  </body>
+</html>

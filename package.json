@@ -1,0 +1,38 @@
+{
+  "name": "mela-31",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "dev:tel": "vite dev --host --port 5180 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node --env-file-if-exists=.env build",
+    "images": "node scripts/images.js",
+    "db:check": "node --env-file=.env scripts/db-check.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:superadmin": "node --env-file=.env scripts/superadmin.js",
+    "prepare": "svelte-kit sync || echo ''"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "6.0.6",
+    "@sveltejs/kit": "3.5.0",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "drizzle-kit": "0.31.11",
+    "svelte": "5.60.2",
+    "vite": "8.4.1"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "leaflet": "1.9.4",
+    "postgres": "4.2.0",
+    "sharp": "0.35.6",
+    "three": "0.187.0"
+  }
+}

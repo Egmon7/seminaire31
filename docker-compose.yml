@@ -1,0 +1,49 @@
+# MELA-31 en production : base PostgreSQL privée + application.
+# Les secrets sont dans .env (app) et .env.db (base) sur le serveur, jamais dans git.
+name: mela-31
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mela-31-db
+    restart: unless-stopped
+    env_file: .env.db
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    networks: [interne]
+    # Aucun port publié : la base n'est joignable que par les conteneurs de ce projet.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lancé à la main à chaque mise à jour : docker compose run --rm migrate
+  migrate:
+    build: { context: ., target: migrate }
+    env_file: .env.migrate
+    depends_on: { db: { condition: service_healthy } }
+    networks: [interne]
+    profiles: [outils]
+
+  app:
+    build: { context: ., target: app }
+    container_name: mela-31
+    restart: unless-stopped
+    env_file: .env
+    depends_on: { db: { condition: service_healthy } }
+    networks: [interne]
+    # Uniquement sur 127.0.0.1 : seul Caddy (sur le serveur) peut y accéder.
+    ports:
+      - "127.0.0.1:3031:3000"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+networks:
+  interne:
+
+volumes:
+  db-data:
