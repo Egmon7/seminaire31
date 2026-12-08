@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { union } from 'drizzle-orm/pg-core';
 import { db } from '#lib/server/db/index.js';
-import { posts, photos, users, reports } from '#lib/server/db/schema.js';
+import { posts, photos, users, reports, declaredDays } from '#lib/server/db/schema.js';
 import { PAGE_SIZE, REPORT_REASONS } from '#lib/posts.js';
 
 export async function postOfDay(userId, day) {
@@ -133,23 +134,33 @@ export async function closeReports(postId, adminId) {
 export const openReportsCount = async () =>
   Number((await db.select({ n: sql`count(distinct ${reports.postId})` }).from(reports).where(eq(reports.status, 'ouvert')))[0].n);
 
+// Jours de décembre comptés : photos du jour envoyées sur le site + jours déclarés dans le formulaire d'avant.
+// `union` (et pas `union all`) : un jour présent des deux côtés ne compte qu'une fois.
+export function decemberDays(year, userId) {
+  const from = `${year}-12-01`, to = `${year}-12-31`;
+  const mine = (col) => (userId ? eq(col, userId) : undefined);
+  return union(
+    db.select({ userId: posts.userId, day: posts.day }).from(posts)
+      .where(and(eq(posts.kind, 'jour'), gte(posts.day, from), lte(posts.day, to), mine(posts.userId))),
+    db.select({ userId: declaredDays.userId, day: declaredDays.day }).from(declaredDays)
+      .where(and(gte(declaredDays.day, from), lte(declaredDays.day, to), mine(declaredDays.userId))),
+  );
+}
+
 export async function daysOf(userId, year) {
-  const rows = await db.select({ day: posts.day }).from(posts)
-    .where(and(eq(posts.userId, userId), eq(posts.kind, 'jour'), gte(posts.day, `${year}-12-01`), lte(posts.day, `${year}-12-31`)));
+  const rows = await decemberDays(year, userId);
   return rows.map((r) => Number(r.day.slice(8, 10))).sort((a, b) => a - b);
 }
 
-// Classement de décembre : chaque membre avec les jours où il a envoyé sa photo du jour.
+// Classement de décembre : chaque membre avec ses jours (photos du jour + formulaire).
 // Seulement les comptes confirmés et non suspendus qui ont au moins une case.
 export async function ranking(year) {
+  const d = decemberDays(year).as('d');
   const rows = await db.select({
     id: users.id, prenom: users.prenom, nom: users.nom, pseudo: users.pseudo, avatarUrl: users.avatarUrl,
-    days: sql`array_agg(distinct extract(day from ${posts.day}::date)::int order by extract(day from ${posts.day}::date)::int)`,
-  }).from(posts).innerJoin(users, eq(users.id, posts.userId))
-    .where(and(
-      eq(posts.kind, 'jour'), gte(posts.day, `${year}-12-01`), lte(posts.day, `${year}-12-31`),
-      eq(users.emailVerified, true), isNull(users.suspendedAt),
-    ))
+    days: sql`array_agg(distinct extract(day from ${d.day}::date)::int order by extract(day from ${d.day}::date)::int)`,
+  }).from(d).innerJoin(users, eq(users.id, d.userId))
+    .where(and(eq(users.emailVerified, true), isNull(users.suspendedAt)))
     .groupBy(users.id);
   return rows.map((r) => ({ ...r, days: (r.days ?? []).map(Number) }));
 }

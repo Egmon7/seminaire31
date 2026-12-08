@@ -29,6 +29,13 @@
       "when": 1796574280852,
       "tag": "0003_publications_libres",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796757829112,
+      "tag": "0004_jours_declares",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,7 @@
   let { data } = $props();
   const today = $derived(data.today);
   const myDays = $derived(data.myDays ?? []);
-  const postedToday = $derived(myDays.includes(today.day));
+  const postedToday = $derived(!!data.postedToday);
 
   let extra = $state([]);
   let next = $state(null);

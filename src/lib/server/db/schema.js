@@ -52,6 +52,14 @@ export const posts = pgTable('posts', {
   index('posts_day_created_idx').on(t.day, t.createdAt),
 ]);
 
+// Jours de décembre déclarés via le formulaire Google d'avant le site (pas de photo derrière).
+// Comptés avec les photos du jour dans le classement et la bande des jours ; un jour présent des deux côtés compte une fois.
+export const declaredDays = pgTable('declared_days', {
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  day: date('day').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.day] })]);
+
 export const photos = pgTable('photos', {
   id: uuid('id').primaryKey().defaultRandom(),
   postId: uuid('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),

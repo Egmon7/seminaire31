@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { dayKey } from '#lib/day.js';
-import { feed, daysOf, deletePost, reportPost } from '#lib/server/posts.js';
+import { feed, daysOf, postOfDay, deletePost, reportPost } from '#lib/server/posts.js';
 import { removeImage } from '#lib/server/storage.js';
 import { todayFor } from '#lib/server/settings.js';
 import { activeAnnouncements } from '#lib/server/announcements.js';
@@ -12,11 +12,12 @@ const NOTE_MAX = 300;
 
 export async function load({ locals, url }) {
   const today = todayFor(locals);
-  const [myDays, first, announcements, event] = await Promise.all([
-    daysOf(locals.user.id, today.year), feed(dayKey(today)), activeAnnouncements(), nextEvent(locals.user.id),
+  const [myDays, todayPost, first, announcements, event] = await Promise.all([
+    daysOf(locals.user.id, today.year), postOfDay(locals.user.id, dayKey(today)), feed(dayKey(today)), activeAnnouncements(), nextEvent(locals.user.id),
   ]);
   return {
-    myDays, day: dayKey(today), feed: first, announcements, event,
+    // Un jour déclaré dans le formulaire compte dans myDays, mais n'empêche pas d'envoyer la photo du jour.
+    myDays, postedToday: !!todayPost, day: dayKey(today), feed: first, announcements, event,
     justPosted: url.searchParams.has('publie'),
   };
 }

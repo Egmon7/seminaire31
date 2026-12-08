@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte,
 import { db } from '#lib/server/db/index.js';
 import { users, roles, posts, photos, sessions, events, eventAttendees } from '#lib/server/db/schema.js';
 import { ROLES } from '#lib/roles.js';
+import { decemberDays } from '#lib/server/posts.js';
 
 export const PAGE = 30;
 
@@ -151,10 +152,11 @@ export async function exportMembers() {
 }
 
 export async function exportParticipation(year) {
+  const d = decemberDays(year).as('d');
   const rows = await db.select({ id: users.id, prenom: users.prenom, nom: users.nom, pseudo: users.pseudo,
-    days: sql`coalesce(array_agg(extract(day from ${posts.day})::int order by ${posts.day}) filter (where ${posts.id} is not null), '{}')` })
+    days: sql`coalesce(array_agg(extract(day from ${d.day}::date)::int order by ${d.day}) filter (where ${d.day} is not null), '{}')` })
     .from(users)
-    .leftJoin(posts, and(eq(posts.userId, users.id), eq(posts.kind, 'jour'), gte(posts.day, `${year}-12-01`), lte(posts.day, `${year}-12-31`)))
+    .leftJoin(d, eq(d.userId, users.id))
     .where(eq(users.emailVerified, true))
     .groupBy(users.id).orderBy(asc(users.nom), asc(users.prenom));
   const header = ['Prénom', 'Nom', 'Pseudo', 'Total', ...Array.from({ length: 31 }, (_, i) => String(i + 1))];
