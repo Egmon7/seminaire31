@@ -214,14 +214,14 @@
   </section>
 </div>
 
-<dialog class="viewer" bind:this={viewer} onclose={() => (shown = null)} onclick={(e) => e.target === viewer && viewer.close()}>
+<dialog class="lightbox" bind:this={viewer} onclose={() => (shown = null)} onclick={(e) => e.target === viewer && viewer.close()}>
   {#if shown}
     <img src={fit(shown.pics[shown.i].url, 1600)} alt="Photo {shown.i + 1}" />
-    <button class="viewer__x" aria-label="Fermer" onclick={() => viewer.close()}>×</button>
+    <button class="lightbox__x" aria-label="Fermer" onclick={() => viewer.close()}>×</button>
     {#if shown.pics.length > 1}
-      <button class="viewer__nav viewer__nav--prev" aria-label="Photo précédente" disabled={shown.i === 0} onclick={() => shown.i--}>‹</button>
-      <button class="viewer__nav viewer__nav--next" aria-label="Photo suivante" disabled={shown.i === shown.pics.length - 1} onclick={() => shown.i++}>›</button>
-      <span class="viewer__count">{shown.i + 1}/{shown.pics.length}</span>
+      <button class="lightbox__nav lightbox__nav--prev" aria-label="Photo précédente" disabled={shown.i === 0} onclick={() => shown.i--}>‹</button>
+      <button class="lightbox__nav lightbox__nav--next" aria-label="Photo suivante" disabled={shown.i === shown.pics.length - 1} onclick={() => shown.i++}>›</button>
+      <span class="lightbox__count">{shown.i + 1}/{shown.pics.length}</span>
     {/if}
   {/if}
 </dialog>
@@ -297,14 +297,14 @@
   .more__btn:hover{color:var(--ink)}
   .end{text-align:center;color:var(--muted);font-size:.85rem;padding:1rem 0 .5rem}
 
-  .viewer{width:100vw;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink)}
-  .viewer::backdrop{background:var(--bg)}
-  .viewer[open]{display:grid;place-items:center}
-  .viewer img{max-width:100vw;max-height:100svh;object-fit:contain}
-  .viewer__x{position:absolute;top:max(.75rem,env(safe-area-inset-top));right:.75rem;width:42px;height:42px;border-radius:50%;background:color-mix(in oklab,var(--ink) 10%,transparent);font-size:1.5rem;line-height:1}
-  .viewer__nav{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;background:color-mix(in oklab,var(--ink) 10%,transparent);font-size:1.5rem;line-height:1}
-  .viewer__nav--prev{left:.75rem}
-  .viewer__nav--next{right:.75rem}
-  .viewer__nav:disabled{opacity:0;pointer-events:none}
-  .viewer__count{position:absolute;bottom:max(1rem,env(safe-area-inset-bottom));left:50%;translate:-50% 0;font-size:.85rem;color:var(--muted)}
+  .lightbox{width:100vw;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink)}
+  .lightbox::backdrop{background:var(--bg)}
+  .lightbox[open]{display:grid;place-items:center}
+  .lightbox img{max-width:100vw;max-height:100svh;object-fit:contain}
+  .lightbox__x{position:absolute;top:max(.75rem,env(safe-area-inset-top));right:.75rem;width:42px;height:42px;border-radius:50%;background:color-mix(in oklab,var(--ink) 10%,transparent);font-size:1.5rem;line-height:1}
+  .lightbox__nav{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;background:color-mix(in oklab,var(--ink) 10%,transparent);font-size:1.5rem;line-height:1}
+  .lightbox__nav--prev{left:.75rem}
+  .lightbox__nav--next{right:.75rem}
+  .lightbox__nav:disabled{opacity:0;pointer-events:none}
+  .lightbox__count{position:absolute;bottom:max(1rem,env(safe-area-inset-bottom));left:50%;translate:-50% 0;font-size:.85rem;color:var(--muted)}
 </style>

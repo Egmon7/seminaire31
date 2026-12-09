@@ -1,5 +1,6 @@
 <script>
   import { goto } from '$app/navigation';
+  import { page } from '$app/state';
   import Avatar from '#lib/components/Avatar.svelte';
   import { clock } from '#lib/day.js';
   import { fit } from '#lib/images.js';
@@ -19,6 +20,7 @@
   const name = (u) => `${u.prenom} ${u.nom}`;
 
   const text = $derived([
+    page.url.origin,
     `MELA 31 — ${dayNum ? `Jour ${dayNum} · ` : ''}${label(data.day)}`,
     `${people.length} personne${people.length > 1 ? 's ont' : ' a'} envoyé sa photo du jour :`,
     '',
