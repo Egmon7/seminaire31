@@ -76,7 +76,7 @@
         <div class="intro">
           <p class="hero__day fade-in"><span class="hero__dot"></span>{dayLabel}</p>
           <h1 class="hero__title">
-            <span class="line"><span class="word">SEMINAIRE</span></span>
+            <span class="line"><span class="word">SÉMINAIRE</span></span>
             <span class="line"><span class="word accent" style="--d:.2s">MELA 31</span></span>
           </h1>
           <div class="fade-in" style="--d:.45s">

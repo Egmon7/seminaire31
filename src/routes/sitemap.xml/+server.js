@@ -5,6 +5,8 @@ const PAGES = [
   { path: '/', freq: 'daily', priority: '1.0' },
   { path: '/inscription', freq: 'monthly', priority: '0.6' },
   { path: '/connexion', freq: 'monthly', priority: '0.4' },
+  { path: '/conditions', freq: 'yearly', priority: '0.2' },
+  { path: '/confidentialite', freq: 'yearly', priority: '0.2' },
 ];
 
 export function GET({ url }) {

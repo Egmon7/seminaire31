@@ -21,8 +21,8 @@
 
       <nav class="footer-links" aria-label="Informations légales">
         <p class="footer-links__title">Informations</p>
-        <a href="#top">Conditions d'utilisation</a>
-        <a href="#top">Politique de confidentialité</a>
+        <a href="/conditions">Conditions d'utilisation</a>
+        <a href="/confidentialite">Politique de confidentialité</a>
       </nav>
     </div>
 

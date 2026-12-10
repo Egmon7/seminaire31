@@ -387,3 +387,8 @@ body:has(.app){background:var(--bg)}
   .reveal{opacity:1;transform:none;transition:none}
   .hero__dot{animation:none}
 }
+.legal h2{margin:2rem 0 .6rem;font-size:1.15rem;font-weight:600;letter-spacing:-.01em}
+.legal p,.legal li{font-size:.98rem;line-height:1.7;color:var(--ink)}
+.legal ul{padding-left:1.2rem;display:grid;gap:.35rem}
+.legal a:not(.btn-primary){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.legal__date{margin-top:.6rem;font-size:.85rem;color:var(--muted)}
