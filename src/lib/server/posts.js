@@ -164,3 +164,48 @@ export async function ranking(year) {
     .groupBy(users.id);
   return rows.map((r) => ({ ...r, days: (r.days ?? []).map(Number) }));
 }
+
+// Chiffres publics de l'accueil (visiteurs non connectés) : prénom + initiale seulement, aucun lien vers les profils.
+// Gardés une minute en mémoire : la page d'accueil est la plus vue et ces chiffres bougent peu.
+let homeCache = { key: '', at: 0, value: null };
+export async function homeStats(today) {
+  const key = `${today.year}-${today.month}-${today.day}`;
+  if (homeCache.key === key && Date.now() - homeCache.at < 60_000) return homeCache.value;
+
+  const from = `${today.year}-12-01`, to = `${today.year}-12-31`;
+  const [members, [m], [p]] = await Promise.all([
+    ranking(today.year),
+    db.select({ n: count() }).from(users).where(and(eq(users.emailVerified, true), isNull(users.suspendedAt))),
+    db.select({ n: count() }).from(photos).innerJoin(posts, eq(posts.id, photos.postId))
+      .where(and(eq(posts.kind, 'jour'), gte(posts.day, from), lte(posts.day, to))),
+  ]);
+
+  const upTo = today.month === 12 ? today.day : 31;
+  const perDay = Array.from({ length: 31 }, () => 0);
+  for (const r of members) for (const d of r.days) if (d <= upTo) perDay[d - 1]++;
+  const week = [];
+  const wd = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
+  for (let d = Math.max(1, upTo - 6); d <= upTo; d++) {
+    const label = wd.format(new Date(Date.UTC(today.year, 11, d, 12))).replace('.', '');
+    week.push({ day: d, label: `${label.charAt(0).toUpperCase()}${label.slice(1)}`, n: perDay[d - 1] });
+  }
+
+  const top = members
+    .map((r) => ({ name: `${r.prenom} ${(r.nom || '').trim().charAt(0).toUpperCase()}.`, days: r.days.filter((d) => d <= upTo).length, sort: `${r.prenom} ${r.nom}` }))
+    .filter((r) => r.days > 0)
+    .sort((a, b) => b.days - a.days || a.sort.localeCompare(b.sort, 'fr'))
+    .slice(0, 5)
+    .map(({ name, days }) => ({ name, days }));
+
+  const value = {
+    stats: [
+      { label: 'Membres inscrits', value: Number(m.n) },
+      { label: 'Participations enregistrées', value: perDay.reduce((a, b) => a + b, 0) },
+      { label: 'Photos partagées', value: Number(p.n) },
+      { label: "Participants aujourd'hui", value: today.month === 12 ? perDay[today.day - 1] : 0 },
+    ],
+    top, week,
+  };
+  homeCache = { key, at: Date.now(), value };
+  return value;
+}

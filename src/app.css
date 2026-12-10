@@ -222,7 +222,7 @@ main,.site-footer{position:relative;z-index:1}
 .week__day.is-today .week__bar span{background:var(--accent)}
 .week__day.is-today .week__val,.week__day.is-today .week__label{color:var(--ink);font-weight:600}
 .week__day.is-future .week__bar{background:transparent;border:1px dashed var(--line)}
-.week__label{font-size:.75rem;color:var(--muted)}
+.week__label{font-size:.75rem;line-height:1.25;text-align:center;white-space:nowrap;color:var(--muted)}
 .week__total{margin-top:1rem;font-size:.85rem;color:var(--muted)}
 .board__cta{margin-top:1.5rem}
 

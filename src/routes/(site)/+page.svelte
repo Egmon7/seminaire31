@@ -1,10 +1,11 @@
 <script>
   import BottleViewer from '#lib/components/BottleViewer.svelte';
   import { reveal, countUp } from '#lib/actions.js';
-  import { STATS, MEMBERS, WEEK } from '#lib/data/demo.js';
   import { BEERS } from '#lib/data/beers.js';
-  import { SHOW_STATS } from '#lib/config.js';
   import { page } from '$app/state';
+
+  let { data } = $props();
+  const home = $derived(data.home);
 
   const fmt = new Intl.NumberFormat('fr-FR');
 
@@ -23,11 +24,8 @@
     { title: 'Discute avec tes proches', text: 'Échange avec tes proches sur la plateforme pour vous retrouver.' },
   ];
 
-  const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-  const wd = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Africa/Kinshasa' }).format(new Date());
-  const today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(wd);
-  const max = Math.max(...WEEK);
-  const sinceMonday = WEEK.slice(0, today + 1).reduce((a, b) => a + b, 0);
+  const max = $derived(Math.max(1, ...(home?.week ?? []).map((w) => w.n)));
+  const weekTotal = $derived((home?.week ?? []).reduce((a, w) => a + w.n, 0));
 </script>
 
 <svelte:head>
@@ -83,13 +81,13 @@
     </div></div>
   </section>
 
-  {#if SHOW_STATS}
+  {#if home}
   <section id="chiffres" class="block">
     <div class="container"><div class="col">
       <h2 class="h2">La communauté en chiffres</h2>
       <p class="block__intro">Mis à jour au fil des participations de décembre.</p>
       <dl class="stats">
-        {#each STATS as s}
+        {#each home.stats as s}
           <div class="stat"><dt>{s.label}</dt><dd use:countUp={s.value}>{fmt.format(s.value)}</dd></div>
         {/each}
       </dl>
@@ -99,37 +97,38 @@
   <section id="classement" class="block">
     <div class="container"><div class="col">
       <h2 class="h2">Le classement de la communauté</h2>
-      <p class="block__intro">Les plus réguliers du mois, et l'activité de la semaine.</p>
+      <p class="block__intro">Les plus réguliers du mois, et l'activité des sept derniers jours.</p>
 
       <div class="board">
         <div class="board__panel">
           <h3 class="board__title">Membres les plus actifs</h3>
           <table class="rank">
-            <thead><tr><th>#</th><th>Membre</th><th>Jours</th><th>Particip.</th></tr></thead>
+            <thead><tr><th>#</th><th>Membre</th><th>Jours</th></tr></thead>
             <tbody>
-              {#each MEMBERS as m, i}
-                <tr><td>{i + 1}</td><td>{m.name}</td><td>{m.days}</td><td>{m.count}</td></tr>
+              {#each home.top as m, i}
+                <tr><td>{i + 1}</td><td>{m.name}</td><td>{m.days}</td></tr>
+              {:else}
+                <tr><td colspan="3">Personne pour l'instant.</td></tr>
               {/each}
             </tbody>
           </table>
         </div>
         <div class="board__panel">
-          <h3 class="board__title">Participations de la semaine</h3>
+          <h3 class="board__title">Participations des 7 derniers jours</h3>
           <div class="week">
-            {#each WEEK as v, i}
-              {@const future = i > today}
-              <div class="week__day" class:is-today={i === today} class:is-future={future}>
-                <span class="week__val">{future ? '—' : v}</span>
-                <span class="week__bar"><span style:height="{future ? 0 : Math.max(4, (v / max) * 100)}%"></span></span>
-                <span class="week__label">{DAYS[i]}</span>
+            {#each home.week as w, i (w.day)}
+              <div class="week__day" class:is-today={i === home.week.length - 1}>
+                <span class="week__val">{w.n}</span>
+                <span class="week__bar"><span style:height="{Math.max(4, (w.n / max) * 100)}%"></span></span>
+                <span class="week__label">{w.label}<br />{w.day}</span>
               </div>
             {/each}
           </div>
-          <p class="week__total">{fmt.format(sinceMonday)} participations depuis lundi</p>
+          <p class="week__total">{fmt.format(weekTotal)} participations sur ces {home.week.length} jours</p>
         </div>
       </div>
 
-      <a href="/inscription" class="btn-primary board__cta">Voir le classement</a>
+      <a href={page.data?.user ? '/classement' : '/inscription'} class="btn-primary board__cta">{page.data?.user ? 'Voir le classement complet' : 'Rejoindre le classement'}</a>
     </div></div>
   </section>
   {/if}
