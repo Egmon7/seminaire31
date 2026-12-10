@@ -22,6 +22,8 @@ export function init() {
 
 const MEMBER_AREA = /^\/(fil|publier|carte|classement|moi|membres|media|evenements|admin)(\/|$)/;
 const ADMIN_AREA = /^\/admin(\/|$)/;
+// Pages à ne jamais voir dans Google : espace membre, administration, liens personnels envoyés par e-mail.
+const NOINDEX = /^\/(fil|publier|carte|classement|moi|membres|media|evenements|admin|mot-de-passe-oublie|reinitialiser|confirmer-email|deconnexion|sante)(\/|$)/;
 
 let lastPurge = 0;
 
@@ -54,6 +56,7 @@ export async function handle({ event, resolve }) {
     transformPageChunk: ({ html }) => html.replace('%mela.theme%', theme).replace('%mela.themecolor%', THEME_COLORS[theme]),
   });
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) response.headers.set(k, v);
+  if (NOINDEX.test(event.url.pathname)) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   if (MEMBER_AREA.test(event.url.pathname) || /^\/(connexion|inscription|mot-de-passe-oublie|reinitialiser|confirmer-email)/.test(event.url.pathname)) {
     response.headers.set('Cache-Control', 'no-store');
   }

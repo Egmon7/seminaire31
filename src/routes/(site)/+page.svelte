@@ -9,6 +9,21 @@
 
   const fmt = new Intl.NumberFormat('fr-FR');
 
+  const SEO = {
+    title: 'Séminaire MELA 31 — Kinshasa, décembre 2026 | MELA-31',
+    description: 'MELA 31, le séminaire de décembre à Kinshasa : chaque jour, partage la photo de ta boisson du jour, suis ton classement et celui de la communauté, et retrouve les événements du mois.',
+  };
+  // Données structurées (Google) : le site et son nom, sans rien d'inventé.
+  const jsonLd = (origin) => ({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'MELA-31',
+    alternateName: ['MELA 31', 'Séminaire MELA 31'],
+    url: `${origin}/`,
+    inLanguage: 'fr',
+    description: SEO.description,
+  });
+
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', timeZone: 'Africa/Kinshasa' })
     .formatToParts(new Date()).map((p) => [p.type, p.value]));
   const dayLabel = parts.month === '12' ? `Décembre · jour ${parts.day} sur 31` : 'Rendez-vous en décembre';
@@ -29,8 +44,22 @@
 </script>
 
 <svelte:head>
-  <title>MELA-31 — Séminaire</title>
-  <meta name="description" content="MELA-31 — la plateforme du séminaire MELA 31." />
+  <title>{SEO.title}</title>
+  <meta name="description" content={SEO.description} />
+  <link rel="canonical" href="{page.url.origin}/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="{page.url.origin}/" />
+  <meta property="og:title" content={SEO.title} />
+  <meta property="og:description" content={SEO.description} />
+  <meta property="og:image" content="{page.url.origin}/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Séminaire MELA 31 — Kinshasa, décembre 2026" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={SEO.title} />
+  <meta name="twitter:description" content={SEO.description} />
+  <meta name="twitter:image" content="{page.url.origin}/og.png" />
+  {@html `<script type="application/ld+json">${JSON.stringify(jsonLd(page.url.origin))}</script>`}
   <link rel="preload" as="image" type="image/webp" href={BEERS[0].img} />
 </svelte:head>
 

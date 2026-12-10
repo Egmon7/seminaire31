@@ -1,4 +1,5 @@
 <script>
+  import { page } from '$app/state';
   import { enhance } from '$app/forms';
   import Field from '#lib/components/Field.svelte';
   import PasswordField from '#lib/components/PasswordField.svelte';
@@ -10,7 +11,11 @@
   const ux = formUx();
 </script>
 
-<svelte:head><title>Se connecter — MELA-31</title></svelte:head>
+<svelte:head>
+  <title>Se connecter — MELA-31</title>
+  <meta name="description" content="Connecte-toi à MELA-31 pour envoyer ta photo du jour et suivre le classement du séminaire MELA 31." />
+  <link rel="canonical" href="{page.url.origin}/connexion" />
+</svelte:head>
 
 <div class="auth-card">
   {#if form?.unverified || form?.sent}

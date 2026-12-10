@@ -1,4 +1,5 @@
 <script>
+  import { page } from '$app/state';
   import { enhance } from '$app/forms';
   import Field from '#lib/components/Field.svelte';
   import NewPasswordFields from '#lib/components/NewPasswordFields.svelte';
@@ -12,7 +13,11 @@
   const ux = formUx();
 </script>
 
-<svelte:head><title>Créer un compte — MELA-31</title></svelte:head>
+<svelte:head>
+  <title>Créer un compte — MELA-31</title>
+  <meta name="description" content="Crée ton compte MELA-31 pour participer au séminaire MELA 31 de décembre à Kinshasa et apparaître dans le classement." />
+  <link rel="canonical" href="{page.url.origin}/inscription" />
+</svelte:head>
 
 <div class="auth-card">
   {#if form?.sent}
